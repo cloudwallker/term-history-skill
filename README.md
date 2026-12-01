@@ -61,3 +61,7 @@ Access to a term in Baidu Index depends on the account and page. This project do
 The result is the earliest verifiable record found in the current search, not proof that the entire internet has been searched. Chinese word forms, foreign-language concepts, and new internet meanings are investigated separately. Date conflicts, deleted posts, inaccessible pages, and missing citation links remain visible in the report. Validating evidence fields does not independently verify the source's facts.
 
 The project combines a Codex skill with local data tools, connected by a shared record format for investigation, trend imports, and report generation.
+
+## Command-line usage
+
+Run `term_history.py evidence RUN --status verified` to print matching source records as JSON in collection order. Omit the status to export all evidence.
