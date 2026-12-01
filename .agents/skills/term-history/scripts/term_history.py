@@ -23,10 +23,12 @@ def parser():
     init.add_argument('--alias', action='append', default=[])
     init.add_argument('--root', default=str(Path.cwd() / 'runs'))
     for name, help_text in [('resume', '开始新一轮调查并保留历史'), ('status', '查看预算、证据和待办'),
-                            ('finish', '结束本轮'), ('render', '生成报告和曲线'), ('record', '批量追加证据、日志或结论'),
+                            ('evidence', '按核验状态筛选证据'), ('finish', '结束本轮'), ('render', '生成报告和曲线'), ('record', '批量追加证据、日志或结论'),
                             ('import-trends', '导入真实趋势 CSV')]:
         command = commands.add_parser(name, help=help_text)
         command.add_argument('run', help='调查目录或 investigation.json 路径')
+        if name == 'evidence':
+            command.add_argument('--status', choices=['candidate','verified','secondary','unavailable'])
         if name == 'finish':
             command.add_argument('--reason', required=True)
         if name == 'record':
@@ -44,6 +46,8 @@ def execute(args):
         record = core.create_run(args.root, args.term, args.meaning, args.alias)
         return dict(run_id=record['run_id'], path=record['_path'], budget=core.budget_status(record))
     record = core.load_run(args.run)
+    if args.command == 'evidence':
+        return [row for row in record['evidence'] if not args.status or row['status'] == args.status]
     if args.command == 'status':
         return dict(run_id=record['run_id'], term=record['term'], meaning=record['meaning'],
                     budget=core.budget_status(record), evidence_count=len(record['evidence']),
