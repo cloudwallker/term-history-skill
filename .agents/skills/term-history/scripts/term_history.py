@@ -23,10 +23,13 @@ def parser():
     init.add_argument('--alias', action='append', default=[])
     init.add_argument('--root', default=str(Path.cwd() / 'runs'))
     for name, help_text in [('resume', '开始新一轮调查并保留历史'), ('status', '查看预算、证据和待办'),
-                            ('finish', '结束本轮'), ('render', '生成报告和曲线'), ('record', '批量追加证据、日志或结论'),
+                            ('chronology', '按时间范围查看证据'), ('finish', '结束本轮'), ('render', '生成报告和曲线'), ('record', '批量追加证据、日志或结论'),
                             ('import-trends', '导入真实趋势 CSV')]:
         command = commands.add_parser(name, help=help_text)
         command.add_argument('run', help='调查目录或 investigation.json 路径')
+        if name == 'chronology':
+            command.add_argument('--from-date', help='包含起始年、月或日')
+            command.add_argument('--to-date', help='包含截止年、月或日')
         if name == 'finish':
             command.add_argument('--reason', required=True)
         if name == 'record':
@@ -39,11 +42,33 @@ def parser():
     return result
 
 
+def chronology(entries, from_date=None, to_date=None):
+    start = core.date_interval(from_date)[0] if from_date is not None else None
+    end = core.date_interval(to_date)[1] if to_date is not None else None
+    if start and end and start > end:
+        raise ValueError('起始日期晚于截止日期')
+    rows = []
+    undated = []
+    for item in entries:
+        if not item.get('date'):
+            undated.append(item['id'])
+            continue
+        first, last = core.date_interval(item['date'])
+        if (start and last < start) or (end and first > end):
+            continue
+        rows.append(dict(id=item['id'], date=item['date'], start=first, end=last,
+                         title=item['title'], status=item['status'], url=item['url']))
+    return dict(evidence=sorted(rows, key=lambda row: (row['start'], row['end'], row['id'])),
+                undated_ids=undated)
+
+
 def execute(args):
     if args.command == 'init':
         record = core.create_run(args.root, args.term, args.meaning, args.alias)
         return dict(run_id=record['run_id'], path=record['_path'], budget=core.budget_status(record))
     record = core.load_run(args.run)
+    if args.command == 'chronology':
+        return chronology(record['evidence'], args.from_date, args.to_date)
     if args.command == 'status':
         return dict(run_id=record['run_id'], term=record['term'], meaning=record['meaning'],
                     budget=core.budget_status(record), evidence_count=len(record['evidence']),

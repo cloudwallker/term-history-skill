@@ -63,3 +63,9 @@ $term-history 将我提供的 Google Trends CSV 加入这份调查报告。
 本项目输出“截至本次检索找到的最早可验证记录”，不能证明已经检索全部互联网。中文词形、外文概念与网络新义分开考证；日期冲突、删帖、访问失败和引用链缺失都保留在报告中。证据字段校验不等于来源事实已经被程序独立认证。
 
 项目由 Codex Skill 和独立的本地数据工具组成，通过统一记录格式衔接调查、趋势导入与报告生成。
+
+按日期浏览证据。只确定到月份或年份的证据按可能区间与查询范围求交，并保留原始日期精度。输出也列出缺日期的证据编号。
+
+```console
+python .agents/skills/term-history/scripts/term_history.py chronology examples/synthetic-run --from-date 2020 --to-date 2025
+```
