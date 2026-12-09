@@ -64,6 +64,10 @@ $term-history 将我提供的 Google Trends CSV 加入这份调查报告。
 
 项目由 Codex Skill 和独立的本地数据工具组成，通过统一记录格式衔接调查、趋势导入与报告生成。
 
+## 命令行用法
+
+使用 `term_history.py evidence RUN --status verified` 导出已核验证据。省略状态时输出全部记录，保留采集顺序。
+
 按日期浏览证据。只确定到月份或年份的证据按可能区间与查询范围求交，并保留原始日期精度。输出也列出缺日期的证据编号。
 
 ```console

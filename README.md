@@ -62,6 +62,10 @@ The result is the earliest verifiable record found in the current search, not pr
 
 The project combines a Codex skill with local data tools, connected by a shared record format for investigation, trend imports, and report generation.
 
+## Command-line usage
+
+Run `term_history.py evidence RUN --status verified` to print matching source records as JSON in collection order. Omit the status to export all evidence.
+
 Browse evidence by date. A source dated only to a month or year is included if its possible interval overlaps the query. Undated evidence IDs are listed separately.
 
 ```console

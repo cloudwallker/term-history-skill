@@ -23,13 +23,15 @@ def parser():
     init.add_argument('--alias', action='append', default=[])
     init.add_argument('--root', default=str(Path.cwd() / 'runs'))
     for name, help_text in [('resume', '开始新一轮调查并保留历史'), ('status', '查看预算、证据和待办'),
-                            ('chronology', '按时间范围查看证据'), ('finish', '结束本轮'), ('render', '生成报告和曲线'), ('record', '批量追加证据、日志或结论'),
+                            ('evidence', '按核验状态筛选证据'), ('chronology', '按时间范围查看证据'), ('finish', '结束本轮'), ('render', '生成报告和曲线'), ('record', '批量追加证据、日志或结论'),
                             ('import-trends', '导入真实趋势 CSV')]:
         command = commands.add_parser(name, help=help_text)
         command.add_argument('run', help='调查目录或 investigation.json 路径')
         if name == 'chronology':
             command.add_argument('--from-date', help='包含起始年、月或日')
             command.add_argument('--to-date', help='包含截止年、月或日')
+        if name == 'evidence':
+            command.add_argument('--status', choices=['candidate','verified','secondary','unavailable'])
         if name == 'finish':
             command.add_argument('--reason', required=True)
         if name == 'record':
@@ -69,6 +71,8 @@ def execute(args):
     record = core.load_run(args.run)
     if args.command == 'chronology':
         return chronology(record['evidence'], args.from_date, args.to_date)
+    if args.command == 'evidence':
+        return [row for row in record['evidence'] if not args.status or row['status'] == args.status]
     if args.command == 'status':
         return dict(run_id=record['run_id'], term=record['term'], meaning=record['meaning'],
                     budget=core.budget_status(record), evidence_count=len(record['evidence']),
