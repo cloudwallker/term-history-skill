@@ -4,6 +4,7 @@ import argparse
 import copy
 import json
 import shutil
+import unicodedata
 import sys
 from pathlib import Path
 
@@ -32,6 +33,8 @@ def parser():
             command.add_argument('--to-date', help='包含截止年、月或日')
         if name in ('evidence', 'chronology'):
             command.add_argument('--status', choices=['candidate', 'verified', 'secondary', 'unavailable'])
+            command.add_argument('--query', action='append', default=[],
+                                 help='在标题和摘录中查找文字，可多次指定以要求同一证据包含所有关键词')
             command.add_argument('--matching-meaning', action='store_true', help='仅列出与本次调查词义相符的证据')
         if name == 'finish':
             command.add_argument('--reason', required=True)
@@ -71,9 +74,23 @@ def execute(args):
         return dict(run_id=record['run_id'], path=record['_path'], budget=core.budget_status(record))
     record = core.load_run(args.run)
     if args.command in ('evidence', 'chronology'):
+        def normalized(text):
+            return unicodedata.normalize('NFKC', text).casefold().strip()
+
+        terms = [normalized(query) for query in args.query]
+        if any(not term for term in terms):
+            raise ValueError('检索关键词不能为空')
+
+        def matches(row):
+            if not terms:
+                return True
+            fields = [normalized(row.get(field, '')) for field in ('title', 'excerpt')]
+            return all(any(term in field for field in fields) for term in terms)
+
         rows = [row for row in record['evidence']
                 if (not args.status or row['status'] == args.status)
-                and (not args.matching_meaning or row.get('meaning_match') is True)]
+                and (not args.matching_meaning or row.get('meaning_match') is True)
+                and matches(row)]
         if args.command == 'chronology':
             return chronology(rows, args.from_date, args.to_date)
         return rows

@@ -73,3 +73,5 @@ python .agents/skills/term-history/scripts/term_history.py chronology examples/s
 ```
 
 Use `--matching-meaning` on `evidence` or `chronology` to exclude unrelated senses. Both commands accept `--status verified`, and the timeline applies the same filters to undated sources.
+
+Repeat `--query` on `evidence` or `chronology` to search titles and excerpts. For example, `--query blog --query 术语` requires both terms in the same source. Search ignores case and character width, and respects status, sense and date filters.
