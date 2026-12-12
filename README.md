@@ -71,3 +71,5 @@ Browse evidence by date. A source dated only to a month or year is included if i
 ```console
 python .agents/skills/term-history/scripts/term_history.py chronology examples/synthetic-run --from-date 2020 --to-date 2025
 ```
+
+Use `--matching-meaning` on `evidence` or `chronology` to exclude unrelated senses. Both commands accept `--status verified`, and the timeline applies the same filters to undated sources.

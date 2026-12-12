@@ -73,3 +73,5 @@ $term-history 将我提供的 Google Trends CSV 加入这份调查报告。
 ```console
 python .agents/skills/term-history/scripts/term_history.py chronology examples/synthetic-run --from-date 2020 --to-date 2025
 ```
+
+在 `evidence` 或 `chronology` 命令中使用 `--matching-meaning` 可排除同词异义证据。两者都能与 `--status verified` 组合，时间线中的无日期来源也遵循相同筛选。

@@ -30,8 +30,9 @@ def parser():
         if name == 'chronology':
             command.add_argument('--from-date', help='包含起始年、月或日')
             command.add_argument('--to-date', help='包含截止年、月或日')
-        if name == 'evidence':
-            command.add_argument('--status', choices=['candidate','verified','secondary','unavailable'])
+        if name in ('evidence', 'chronology'):
+            command.add_argument('--status', choices=['candidate', 'verified', 'secondary', 'unavailable'])
+            command.add_argument('--matching-meaning', action='store_true', help='仅列出与本次调查词义相符的证据')
         if name == 'finish':
             command.add_argument('--reason', required=True)
         if name == 'record':
@@ -69,10 +70,13 @@ def execute(args):
         record = core.create_run(args.root, args.term, args.meaning, args.alias)
         return dict(run_id=record['run_id'], path=record['_path'], budget=core.budget_status(record))
     record = core.load_run(args.run)
-    if args.command == 'chronology':
-        return chronology(record['evidence'], args.from_date, args.to_date)
-    if args.command == 'evidence':
-        return [row for row in record['evidence'] if not args.status or row['status'] == args.status]
+    if args.command in ('evidence', 'chronology'):
+        rows = [row for row in record['evidence']
+                if (not args.status or row['status'] == args.status)
+                and (not args.matching_meaning or row.get('meaning_match') is True)]
+        if args.command == 'chronology':
+            return chronology(rows, args.from_date, args.to_date)
+        return rows
     if args.command == 'status':
         return dict(run_id=record['run_id'], term=record['term'], meaning=record['meaning'],
                     budget=core.budget_status(record), evidence_count=len(record['evidence']),
