@@ -30,6 +30,7 @@ def parser():
         command.add_argument('run', help='调查目录或 investigation.json 路径')
         if name == 'chronology':
             command.add_argument('--from-date', help='包含起始年、月或日')
+            command.add_argument('--earliest', type=int, help='只显示最早的 N 条有日期证据，保留未标日期的编号')
             command.add_argument('--to-date', help='包含截止年、月或日')
         if name in ('evidence', 'chronology'):
             command.add_argument('--status', choices=['candidate', 'verified', 'secondary', 'unavailable'])
@@ -48,24 +49,30 @@ def parser():
     return result
 
 
-def chronology(entries, from_date=None, to_date=None):
+def chronology(entries, from_date=None, to_date=None, earliest=None):
+    if earliest is not None and earliest < 1:
+        raise ValueError('最早证据条数必须为正整数')
     start = core.date_interval(from_date)[0] if from_date is not None else None
     end = core.date_interval(to_date)[1] if to_date is not None else None
     if start and end and start > end:
         raise ValueError('起始日期晚于截止日期')
     rows = []
     undated = []
+    intervals = {}
     for item in entries:
         if not item.get('date'):
             undated.append(item['id'])
             continue
-        first, last = core.date_interval(item['date'])
+        date = core.text(item['date'], '日期')
+        if date not in intervals:
+            intervals[date] = core.date_interval(date)
+        first, last = intervals[date]
         if (start and last < start) or (end and first > end):
             continue
         rows.append(dict(id=item['id'], date=item['date'], start=first, end=last,
                          title=item['title'], status=item['status'], url=item['url']))
-    return dict(evidence=sorted(rows, key=lambda row: (row['start'], row['end'], row['id'])),
-                undated_ids=undated)
+    rows.sort(key=lambda row: (row['start'], row['end'], row['id']))
+    return dict(evidence=rows if earliest is None else rows[:earliest], undated_ids=undated)
 
 
 def execute(args):
@@ -92,7 +99,7 @@ def execute(args):
                 and (not args.matching_meaning or row.get('meaning_match') is True)
                 and matches(row)]
         if args.command == 'chronology':
-            return chronology(rows, args.from_date, args.to_date)
+            return chronology(rows, args.from_date, args.to_date, args.earliest)
         return rows
     if args.command == 'status':
         return dict(run_id=record['run_id'], term=record['term'], meaning=record['meaning'],

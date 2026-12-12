@@ -77,3 +77,9 @@ python .agents/skills/term-history/scripts/term_history.py chronology examples/s
 在 `evidence` 或 `chronology` 命令中使用 `--matching-meaning` 可排除同词异义证据。两者都能与 `--status verified` 组合，时间线中的无日期来源也遵循相同筛选。
 
 `evidence` 和 `chronology` 支持重复使用 `--query` 搜索标题和摘录。`--query blog --query 术语` 要求同一来源同时命中两词，不区分大小写和全半角，可结合核验状态、词义和日期筛选。
+
+使用 `chronology --earliest N` 查看筛选后最早的 N 条有日期证据。起始日相同的记录先按可能的截止日期排序，再按来源编号排序。未标日期但符合筛选条件的编号全部保留，方便补查。
+
+```console
+python .agents/skills/term-history/scripts/term_history.py chronology examples/synthetic-run --earliest 3
+```
